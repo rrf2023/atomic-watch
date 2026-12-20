@@ -1,6 +1,6 @@
 # Atomic Watch
 
-Atomic Watch is a lightweight timekeeping utility for Linux. Designed for two practical purposes: synchronizing personal watches against an accurate UTC reference and checking the accuracy of your computer's system clock. It provides UTC and local system time, NTP synchronization, an optional BBC-style six-pip time signal, and a compact interface without unnecessary features.Atomic Watch is built with Rust and [egui] (https://github.com/emilk/egui). It provides UTC/system-time switching, a secondary clock, NTP synchronization and an optional locally generated minute signal.
+Atomic Watch is a lightweight timekeeping utility for Linux. Designed for two practical purposes: synchronizing personal watches against an accurate UTC reference and checking the accuracy of your computer's system clock. It provides UTC and local system time, NTP synchronization, an optional BBC-style six-pip time signal, and a compact interface without unnecessary features. Atomic Watch is built with Rust and [egui] (https://github.com/emilk/egui). It provides UTC/system-time switching, a secondary clock, NTP synchronization and an optional locally generated minute signal.
 
 ## Features
 
