@@ -1,0 +1,9 @@
+Package: atomic-watch
+Version: 0.2.1
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Atomic Watch contributors
+Depends: libc6, libgcc-s1
+Description: Compact desktop clock synchronized with public NTP servers
+ UTC/system clock display, optional minute signal and digital/analogue modes.

@@ -1,0 +1,19 @@
+[package]
+name = "atomic-watch"
+version = "0.2.1"
+edition = "2021"
+description = "A minimal desktop clock synchronized with public NTP servers"
+license = "MIT"
+
+[[bin]]
+name = "atomic-watch"
+path = "main.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["clock", "serde"] }
+dirs = "6"
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui = "0.31"
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"

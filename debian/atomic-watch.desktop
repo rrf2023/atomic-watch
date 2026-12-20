@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Atomic Watch
+Comment=Compact clock with NTP synchronisation
+Exec=atomic-watch
+Icon=atomic-watch
+Terminal=false
+Type=Application
+Categories=Utility;Clock;
+StartupNotify=true
