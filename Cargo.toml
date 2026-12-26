@@ -31,7 +31,7 @@ windows-sys = { version = "0.61.2", features = ["Win32_System_Diagnostics_Debug"
 
 [target.'cfg(target_os = "android")'.dependencies]
 eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "android-native-activity"] }
-jni = "0.22.5"
+jni = "0.21.1"
 winit = { version = "0.30", default-features = false, features = ["android-native-activity", "rwh_06"] }
 
 [package.metadata.android]
