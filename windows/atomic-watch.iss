@@ -5,7 +5,7 @@ AppVersion=0.2.1
 AppPublisher=Atomic Watch
 DefaultDirName={autopf}\Atomic Watch
 DefaultGroupName=Atomic Watch
-OutputDir=dist
+OutputDir=..\dist
 OutputBaseFilename=AtomicWatch-Setup-0.2.1-x64
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
@@ -15,7 +15,7 @@ WizardStyle=modern
 UninstallDisplayIcon={app}\atomic-watch.exe
 
 [Files]
-Source: "target\x86_64-pc-windows-msvc\release\atomic-watch.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\target\x86_64-pc-windows-msvc\release\atomic-watch.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Atomic Watch"; Filename: "{app}\atomic-watch.exe"
