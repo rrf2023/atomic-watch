@@ -775,7 +775,8 @@ fn play_minute_signal() {
     std::thread::spawn(|| {
         let Some(vm) = ANDROID_VM.get() else { return; };
         use jni::objects::JValue;
-        let _ = vm.attach_current_thread(|env| {
+        let Ok(mut env) = vm.attach_current_thread() else { return; };
+        let result = (|| -> jni::errors::Result<()> {
             let tone = env.new_object(
                 "android/media/ToneGenerator",
                 "(II)V",
@@ -791,8 +792,9 @@ fn play_minute_signal() {
             std::thread::sleep(Duration::from_millis(500));
             env.call_method(&tone, "stopTone", "()V", &[])?;
             env.call_method(&tone, "release", "()V", &[])?;
-            Ok::<(), jni::errors::Error>(())
-        });
+            Ok(())
+        })();
+        let _ = result;
     });
 }
 
