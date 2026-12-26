@@ -38,8 +38,10 @@ winit = { version = "0.30", default-features = false, features = ["android-nativ
 package = "com.rrf2023.atomicwatch"
 label = "Atomic Watch"
 build_targets = ["aarch64-linux-android"]
-permissions = ["INTERNET"]
 
 [package.metadata.android.sdk]
 min_sdk_version = 29
 target_sdk_version = 35
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
