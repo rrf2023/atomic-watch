@@ -11,6 +11,8 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
+#[cfg(target_os = "android")]
+use std::sync::OnceLock;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const BG: Color32 = Color32::from_rgb(12, 19, 30);
@@ -268,9 +270,10 @@ impl AtomicWatch {
                 "SYSTEM · Local computer time",
             ),
         };
+        let clock_size = if cfg!(target_os = "android") { 42.0 } else { 68.0 };
         ui.label(
             RichText::new(primary)
-                .size(68.0)
+                .size(clock_size)
                 .monospace()
                 .strong()
                 .color(TEXT),
@@ -426,6 +429,8 @@ impl AtomicWatch {
                 }
             });
         ui.add_space(8.0);
+        #[cfg(not(target_os = "android"))]
+        {
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut self.custom_server_input)
@@ -449,6 +454,9 @@ impl AtomicWatch {
                 }
             }
         });
+        }
+        #[cfg(target_os = "android")]
+        ui.label(RichText::new("Custom server entry is not available in this Android build.").size(11.0).color(MUTED));
         ui.add_space(10.0);
         ui.label(
             RichText::new(&self.status)
@@ -462,6 +470,8 @@ impl AtomicWatch {
         if let Some(error) = &self.last_error {
             ui.label(RichText::new(error).size(12.0).color(ERROR));
         }
+        #[cfg(not(target_os = "android"))]
+        {
         ui.add_space(22.0);
         let mut always_on_top = self.preferences.always_on_top;
         if ui.checkbox(&mut always_on_top, "Always on top").changed() {
@@ -479,6 +489,9 @@ impl AtomicWatch {
                 .size(12.0)
                 .color(MUTED),
         );
+        }
+        #[cfg(target_os = "android")]
+        ui.label(RichText::new("Your settings are saved automatically.").size(12.0).color(MUTED));
     }
 }
 
@@ -513,6 +526,8 @@ impl eframe::App for AtomicWatch {
             }
         }
 
+        #[cfg(not(target_os = "android"))]
+        {
         let (outer_rect, inner_rect) = ctx.input(|input| {
             let viewport = input.viewport();
             (viewport.outer_rect, viewport.inner_rect)
@@ -537,6 +552,7 @@ impl eframe::App for AtomicWatch {
             if Instant::now() >= deadline {
                 self.save_window(ctx);
             }
+        }
         }
 
         ctx.style_mut(|style| {
@@ -751,6 +767,39 @@ fn play_minute_signal() {
 
 // Windows uses the native Beep API. Each short pip starts one second after
 // the previous one; the long pip begins at the minute boundary.
+#[cfg(target_os = "android")]
+static ANDROID_VM: OnceLock<jni::JavaVM> = OnceLock::new();
+
+#[cfg(target_os = "android")]
+fn play_minute_signal() {
+    std::thread::spawn(|| {
+        let Some(vm) = ANDROID_VM.get() else { return; };
+        use jni::objects::JValue;
+        let Ok(mut env) = vm.attach_current_thread() else { return; };
+        let result = (|| -> jni::errors::Result<()> {
+            let tone = env.new_object(
+                "android/media/ToneGenerator",
+                "(II)V",
+                &[JValue::Int(4), JValue::Int(100)],
+            )?;
+            for _ in 0..5 {
+                env.call_method(&tone, "startTone", "(I)Z", &[JValue::Int(24)])?;
+                std::thread::sleep(Duration::from_millis(100));
+                env.call_method(&tone, "stopTone", "()V", &[])?;
+                std::thread::sleep(Duration::from_millis(900));
+            }
+            env.call_method(&tone, "startTone", "(I)Z", &[JValue::Int(24)])?;
+            std::thread::sleep(Duration::from_millis(500));
+            env.call_method(&tone, "stopTone", "()V", &[])?;
+            env.call_method(&tone, "release", "()V", &[])?;
+            Ok(())
+        })();
+        let _ = result;
+    });
+}
+
+// Windows uses the native Beep API. Each short pip starts one second after
+// the previous one; the long pip begins at the minute boundary.
 #[cfg(target_os = "windows")]
 fn play_minute_signal() {
     std::thread::spawn(|| {
@@ -945,6 +994,42 @@ fn screenshot_argument() -> Result<Option<PathBuf>, String> {
     Ok(screenshot)
 }
 
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: winit::platform::android::activity::AndroidApp) {
+    if let Ok(vm) = unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) } {
+        let _ = ANDROID_VM.set(vm);
+    }
+    if let Some(data_path) = app.internal_data_path() {
+        let _ = std::fs::create_dir_all(&data_path);
+        std::env::set_var("HOME", data_path);
+    }
+
+    let options = eframe::NativeOptions {
+        android_app: Some(app),
+        ..Default::default()
+    };
+    let screenshot_failed = Arc::new(AtomicBool::new(false));
+    let app_screenshot_failed = Arc::clone(&screenshot_failed);
+    eframe::run_native(
+        "Atomic Watch",
+        options,
+        Box::new(move |creation| {
+            let mut visuals = egui::Visuals::dark();
+            visuals.panel_fill = BG;
+            visuals.window_fill = PANEL;
+            visuals.widgets.noninteractive.fg_stroke.color = TEXT;
+            visuals.widgets.inactive.bg_fill = PANEL_LIGHT;
+            visuals.widgets.hovered.bg_fill = Color32::from_rgb(38, 57, 78);
+            visuals.widgets.active.bg_fill = Color32::from_rgb(48, 77, 94);
+            creation.egui_ctx.set_visuals(visuals);
+            Ok(Box::new(AtomicWatch::new(None, app_screenshot_failed)))
+        }),
+    )
+    .expect("Atomic Watch failed to start on Android");
+}
+
+#[cfg(not(target_os = "android"))]
 fn main() -> eframe::Result<()> {
     let screenshot_path = match screenshot_argument() {
         Ok(path) => path,

@@ -5,6 +5,11 @@ edition = "2021"
 description = "A minimal desktop clock synchronized with public NTP servers"
 license = "MIT"
 
+[lib]
+name = "main"
+path = "main.rs"
+crate-type = ["cdylib", "rlib"]
+
 [[bin]]
 name = "atomic-watch"
 path = "main.rs"
@@ -23,3 +28,20 @@ eframe = { version = "0.31", default-features = false, features = ["default_font
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_System_Diagnostics_Debug"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "android-native-activity"] }
+jni = "0.21.1"
+winit = { version = "0.30", default-features = false, features = ["android-native-activity", "rwh_06"] }
+
+[package.metadata.android]
+package = "com.rrf2023.atomicwatch"
+label = "Atomic Watch"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 29
+target_sdk_version = 35
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
