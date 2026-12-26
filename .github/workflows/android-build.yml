@@ -1,0 +1,57 @@
+name: Android APK build
+
+on:
+  push:
+    branches: ["android-apk-0.2.1"]
+  pull_request:
+    branches: ["windows-installer-0.2.1"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --locked
+
+      - name: Build Android APK
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+        run: |
+          cargo apk build --lib --release
+          mkdir -p dist
+          APK="$(find target -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" dist/AtomicWatch-Android-0.2.1-arm64.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: atomic-watch-android-arm64
+          path: dist/AtomicWatch-Android-0.2.1-arm64.apk
+          if-no-files-found: error
+          retention-days: 30
