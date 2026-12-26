@@ -1,5 +1,5 @@
 [Setup]
-AppId={{D9F8F3C1-1F4B-4D65-9F0C-ATOMICWATCH021}}
+AppId={{D9F8F3C1-1F4B-4D65-9F0C-0A70C0210001}}
 AppName=Atomic Watch
 AppVersion=0.2.1
 AppPublisher=Atomic Watch
