@@ -122,9 +122,11 @@ dependencies = [
  "eframe",
  "egui",
  "image",
+ "jni",
  "serde",
  "toml",
  "windows-sys 0.61.2",
+ "winit",
 ]
 
 [[package]]
