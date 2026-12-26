@@ -43,7 +43,8 @@ jobs:
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
-          cargo apk build --lib --release
+          # Build a debug-signed APK for sideloading; no private release keystore is required.
+          cargo apk build --lib
           mkdir -p dist
           APK="$(find target -type f -name '*.apk' | head -n 1)"
           test -n "$APK"
