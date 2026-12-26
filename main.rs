@@ -1,9 +1,12 @@
 use chrono::{DateTime, Local, Timelike, Utc};
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 use serde::{Deserialize, Serialize};
-use std::io::{self, Write};
+use std::io;
+#[cfg(target_os = "linux")]
+use std::io::Write;
 use std::net::{ToSocketAddrs, UdpSocket};
 use std::path::{Path, PathBuf};
+#[cfg(target_os = "linux")]
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
