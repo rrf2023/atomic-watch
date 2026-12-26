@@ -683,6 +683,7 @@ impl eframe::App for AtomicWatch {
     }
 }
 
+#[cfg(target_os = "linux")]
 fn play_minute_signal() {
     std::thread::spawn(|| {
         const SAMPLE_RATE: u32 = 44_100;
@@ -741,6 +742,24 @@ fn play_minute_signal() {
         {
             if let Some(mut stdin) = child.stdin.take() { let _ = stdin.write_all(&pcm); }
             let _ = child.wait();
+        }
+    });
+}
+
+// Windows uses the native Beep API. Each short pip starts one second after
+// the previous one; the long pip begins at the minute boundary.
+#[cfg(target_os = "windows")]
+fn play_minute_signal() {
+    std::thread::spawn(|| {
+        use std::thread::sleep;
+        for _ in 0..5 {
+            unsafe {
+                windows_sys::Win32::System::Diagnostics::Debug::Beep(1_000, 100);
+            }
+            sleep(Duration::from_millis(900));
+        }
+        unsafe {
+            windows_sys::Win32::System::Diagnostics::Debug::Beep(1_000, 500);
         }
     });
 }
